@@ -1,6 +1,9 @@
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PORT } from './config.js';
 
 import networkRoutes from './routes/network.js';
@@ -47,6 +50,15 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api', (req, res) => {
   res.status(404).json({ error: `No such route: ${req.method} ${req.originalUrl}` });
 });
+
+// Single-service deploys (e.g. Render): serve the built client from the same
+// process. In local dev client/dist doesn't exist and Vite serves the client
+// itself on :5173, so this block is a no-op there.
+const clientDist = path.resolve(fileURLToPath(import.meta.url), '../../../client/dist');
+if (existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get('*', (req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+}
 
 app.use((err, req, res, next) => {
   console.error(err);

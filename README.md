@@ -30,6 +30,17 @@ This starts:
 
 Open http://localhost:5173.
 
+### Deploying to the cloud
+
+The repo includes a `render.yaml` blueprint that deploys everything as a single
+free web service on [Render](https://render.com) — `npm run build` builds the
+client, and the Express server serves the built client alongside the API:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/nickgilbert/Stellar-Bot)
+
+The same two commands (`npm run build`, then `npm start`, honoring `$PORT`) work
+on any Node host — Railway, Fly.io, a VPS, etc.
+
 The app works with `server/.env` completely empty (every value has a public-endpoint
 default baked into `server/src/config.js`) — you only need to fill in the optional
 keys below if you want the two features backed by them.

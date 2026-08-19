@@ -1,0 +1,17 @@
+# Render Blueprint — deploys the whole dashboard as one free web service:
+# the Express server serves both the API and the built React client.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: stellar-dashboard
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # Everything has a public-endpoint default baked into server/src/config.js.
+      # Add DUNE_API_KEY etc. in the Render dashboard later if you want the
+      # optional Dune-backed features.
+      - key: NODE_VERSION
+        value: "22"
