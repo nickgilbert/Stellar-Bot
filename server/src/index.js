@@ -18,6 +18,13 @@ import growthRoutes from './routes/growth.js';
 
 const app = express();
 
+// Deploys behind a reverse proxy (e.g. Render) set X-Forwarded-For. Without
+// this, req.ip is the proxy's address, so ALL visitors share one rate-limit
+// bucket and trip the 120 req/min cap as soon as a few chart panels load.
+// 1 = trust exactly one proxy hop, so clients can't spoof their way past
+// the limiter by sending their own X-Forwarded-For.
+app.set('trust proxy', 1);
+
 app.use(cors());
 app.use(
   rateLimit({
